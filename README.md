@@ -1,116 +1,110 @@
 # Experimental-verification-of-various-Fiber-losses--Propagation-Loss-Bend-Loss
+# Propagation and Bending Losses in Plastic Fiber 
 
 ## AIM
-To measure propagation loss & bending losses for two different wavelengths in plastic Fiber using python.
+To measure propagation loss & bending losses for two different wavelengths in plastic Fiber provided with the kit.
 
 ---
 
 ## EQUIPMENTS REQUIRED
-- Laptop/PC
-- Google Colab
+- Link-B Kit with power supply  
+- Patch chords  
+- 20MHz Dual Channel Oscilloscope  
+- 1 MHz Function Generator  
+- 1 Meter Fiber Cable  
 
 ---
 
-## PROGRAM
-```py
+## THEORY
+Optical Fibers are available in different varieties of materials. These materials are usually selected by taking into account their absorption characteristics for different wavelengths of light.  
 
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
-from IPython.display import display
+Since the signal in Optical Fiber is transmitted in the form of light (different in nature from electrons), one has to consider the interaction of matter with radiation to study the losses in fiber.  
 
-# Propagation Loss values
-length = [1, 3]
-v660 = [1.60, 0.95]
-v950 = [1.70, 1.30]
+- **Propagation Loss:**  
+  - As light propagates from one end of Fiber to another, part of it is absorbed in the material (absorption loss).  
+  - Some light is reflected back or scattered due to impurity particles, contributing to signal loss.  
+  - Plastic Fibers typically have higher loss (~180 dB/Km).  
 
-# Propagation Loss Tabulation
-propagation = pd.DataFrame({
-    "Fiber Length": ["1 m (660 nm)", "3 m (660 nm)",
-                     "1 m (950 nm)", "3 m (950 nm)"],
-    "Input Amplitude (V)": [2.0, 2.0, 2.0, 2.0],
-    "Output Amplitude (V)": [1.60, 0.95, 1.70, 1.30]
-})
+- **Bending Loss:**  
+  - Losses occur when the angle of incidence condition is violated, causing refraction.  
+  - Smaller radius of curvature → higher loss.  
+  - Other losses occur due to coupling at LED and photo detector ends.  
 
-print("PROPAGATION LOSS")
-display(propagation)
+---
 
-# Attenuation calculation
-for wavelength, voltage in [(660, v660), (950, v950)]:
-    alpha = np.log(voltage[0] / voltage[1]) / (3 - 1)
-    print(f"{wavelength} nm Attenuation = {alpha:.4f} Np/m")
-    print(f"{wavelength} nm Attenuation = {8.686 * alpha:.4f} dB/m")
+## PROCEDURE
 
-# Propagation Loss Graph
-plt.plot(length, v660, 'o-', label="660 nm")
-plt.plot(length, v950, 's-', label="950 nm")
-plt.xlabel("Fiber Length (m)")
-plt.ylabel("Output Amplitude (V)")
-plt.title("Propagation Loss")
-plt.grid()
-plt.legend()
-plt.show()
+1. Connect the power supply with proper polarity to the kit link-B and switch it on.  
+2. Keep all Switch Faults in **OFF** position.  
+3. Set switch **SW8 → TX position**.  
+4. Set switch **SW9 → TX1 position**.  
+5. Set Jumper **JP5 → +12V position**.  
+6. Short Jumpers **JP6, JP9, JP10**.  
+7. Set Jumper **JP8 → sine position**.  
+8. Keep Intensity control pot **P2 → minimum position**.  
+9. Feed ~2Vpp sinusoidal signal of 1 KHz from function generator to **IN post of Analog Buffer**.  
 
-# Bending Loss Tabulation
-diameter = [10, 8, 6, 4, 3, 2, 1]
-output = [1.55, 1.50, 1.42, 1.28, 1.10, 0.82, 0.48]
+10. Connect **OUT of Analog Buffer → TX IN of Transmitter**.  
+11. Loosen cap of **SFH756V (660nm)**, insert 1m fiber, then tighten.  
+12. Connect other end of fiber to **SFH350V (Photo Transistor Detector)** carefully.  
+13. Observe detected signal at **ANALOG OUT** on oscilloscope. Adjust **P2** so signal amplitude = 2Vpp.  
 
-bending = pd.DataFrame({
-    "Bending Diameter (cm)": diameter,
-    "Input Amplitude (V)": [2.0] * len(diameter),
-    "Output Amplitude (V)": output
-})
+14. Measure peak value at ANALOG OUT = **V1**.  
+15. Replace 1m fiber with 3m fiber (no other changes). Measure peak value = **V2**.  
 
-print("BENDING LOSS")
-display(bending)
+**Formula:**  
+<img width="758" height="50" alt="image" src="https://github.com/user-attachments/assets/3ec6183f-3031-4862-bb34-9f59c7e29fa3" />
 
-# Bending Loss Graph
-plt.plot(diameter, output, 'o-')
-plt.xlabel("Bending Diameter (cm)")
-plt.ylabel("Output Amplitude (V)")
-plt.title("Bending Loss at 660 nm")
-plt.grid()
-plt.show()
-```
+Where:  
+- \(a\) = attenuation (nepers/meter)  
+- \(L1\) = fiber length for V1  
+- \(L2\) = fiber length for V2  
+
+This \(a\) is for **660nm wavelength**.  
+
+---
+
+### For 950nm Wavelength
+1. Set switch **SW9 → TX2 position**.  
+2. Set Jumper **JP7 → +12V position**.  
+3. Remove fiber from SFH756V (660nm) & SFH350V.  
+4. Insert 1m fiber between **SFH450V (950nm)** & **SFH350V**.  
+5. Observe detected signal at ANALOG OUT.  
+6. Measure peak value = **V1**.  
+7. Replace 1m fiber with 3m fiber. Measure peak value = **V2**.  
+
+**Formula:**  
+<img width="758" height="50" alt="image" src="https://github.com/user-attachments/assets/56fbe9d6-9bff-460b-b04b-d2a73d0c3cd1" />
+
+
+This \(a\) is for **950nm wavelength**.  
+8. Compare attenuation values for 660nm and 950nm.  
+
+---
+
+## MEASUREMENT OF BENDING LOSSES
+1. Remove fiber from SFH450V (950nm) & SFH350V.  
+2. Insert 1m fiber between **SFH756V (660nm)** & **SFH350V**.  
+3. Bend fiber in a loop and measure amplitude of received signal.  
+4. Reduce loop diameter gradually to ~2 cm (not less than 1 cm).  
+5. Record output voltage readings.  
+6. Plot graph: **Received signal amplitude vs. Loop diameter**.  
 
 ---
 
 ## TABULATION
 
 ### Propagation Loss
-| Fiber Length | Input Amplitude (V)  | Output Amplitude (V)  |
+| Fiber Length | Input Amplitude (V) | Output Amplitude (V) |
 |--------------|----------------------|-----------------------|
-| 1 m (660 nm) |         2.0          |         1.60          |
-| 3 m (660 nm) |         2.0          |         0.95          |
-| 1 m (950 nm) |         2.0          |         1.70          |
-| 3 m (950 nm) |         2.0          |         1.30          |
-
-
-```
-660 nm Attenuation = 0.2606 Np/m
-660 nm Attenuation = 2.2640 dB/m
-950 nm Attenuation = 0.1341 Np/m
-950 nm Attenuation = 1.1651 dB/m
-```
+|              |                      |                       |
 
 ### Bending Loss
 | Bending Diameter | Input Amplitude (V) | Output Amplitude (V) |
 |------------------|----------------------|-----------------------|
-|10                |2.0                   |1.55                   |
-|8                 |2.0                   |1.50                   |
-|6                 |2.0                   |1.42                   |
-|4                 |2.0                   |1.28                   | 
-|3                 |2.0                   |1.10                   |
-|2                 |2.0                   |0.82                   |
-|1                 |2.0                   |0.48                   |
+|                  |                      |                       |
 
 ---
-
-## OUTPUT
-
-<img width="537" height="599" alt="WhatsApp Image 2026-10-15 at 2 15 36 PM (1)" src="https://github.com/user-attachments/assets/4353387d-a226-476f-8e55-25fbcc35daea" />
-<img width="533" height="500" alt="WhatsApp Image 2026-10-15 at 2 15 36 PM" src="https://github.com/user-attachments/assets/5f773e0b-132a-465f-98df-ac1a0bf5e1dc" />
-
 
 ## RESULT
 - Propagation loss and bending losses for **660nm** and **950nm** wavelengths were measured.  
